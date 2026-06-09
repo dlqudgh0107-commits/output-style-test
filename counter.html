@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 모바일에서도 화면이 잘 보이도록 뷰포트를 설정합니다 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>카운터 앱 | Counter</title>
+
+  <!-- Tailwind CSS: CDN으로 불러오는 스타일 라이브러리입니다. -->
+  <!-- 마치 레고 블록처럼, 클래스 이름만 붙이면 디자인이 적용됩니다. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-50 min-h-screen flex items-center justify-center">
+  <!--
+    bg-blue-50     → 연한 파란색 배경
+    min-h-screen   → 화면 전체 높이를 최소한으로 채움
+    flex           → 자식 요소들을 가로/세로 정렬하기 위한 레이아웃 방식
+    items-center   → 세로 기준 가운데 정렬
+    justify-center → 가로 기준 가운데 정렬
+  -->
+
+  <!-- 카드: 카운터 앱 전체를 감싸는 흰색 박스 -->
+  <div class="bg-white rounded-2xl shadow-lg p-10 w-full max-w-sm text-center">
+    <!--
+      rounded-2xl  → 모서리를 둥글게
+      shadow-lg    → 아래로 살짝 그림자 효과
+      p-10         → 안쪽 여백(padding) 10단계
+      max-w-sm     → 최대 너비 제한 (너무 넓어지지 않도록)
+    -->
+
+    <!-- 제목 -->
+    <h1 class="text-2xl font-bold text-blue-700 mb-2">카운터</h1>
+
+    <!-- 설명 문구 -->
+    <p class="text-sm text-gray-400 mb-8">버튼을 눌러 숫자를 바꿔보세요!</p>
+
+    <!-- 현재 카운트 숫자 표시 영역 -->
+    <!-- id="count-display" 를 붙여두면 JavaScript에서 이 요소를 찾아 숫자를 바꿀 수 있습니다 -->
+    <div class="text-8xl font-black text-blue-600 mb-10 tabular-nums" id="count-display">
+      0
+    </div>
+    <!--
+      text-8xl       → 아주 큰 글자 크기
+      font-black     → 가장 굵은 두께
+      tabular-nums   → 숫자가 바뀌어도 자리가 흔들리지 않도록 고정 너비 폰트 적용
+    -->
+
+    <!-- 버튼 3개를 가로로 나란히 배치 -->
+    <div class="flex gap-3 justify-center">
+      <!--
+        flex     → 버튼들을 가로로 나열
+        gap-3    → 버튼 사이 간격
+      -->
+
+      <!-- 감소 버튼 (-1) -->
+      <!-- data-action="decrease" : JavaScript가 "이 버튼은 감소 역할"이라는 것을 알 수 있게 해주는 표시 -->
+      <button
+        data-action="decrease"
+        class="flex-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold py-4 rounded-xl text-xl transition-colors duration-150"
+        type="button"
+        aria-label="카운트 감소"
+      >
+        −
+      </button>
+      <!--
+        flex-1             → 세 버튼이 남은 공간을 똑같이 나눠 가짐
+        bg-blue-100        → 연한 파란색 배경
+        hover:bg-blue-200  → 마우스를 올리면 조금 더 진한 파란색으로 변경
+        text-blue-700      → 진한 파란색 글자
+        transition-colors  → 색 변경이 부드럽게 전환
+        duration-150       → 전환 속도 0.15초
+      -->
+
+      <!-- 리셋 버튼 -->
+      <button
+        data-action="reset"
+        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl text-sm transition-colors duration-150"
+        type="button"
+        aria-label="카운트 초기화"
+      >
+        리셋
+      </button>
+      <!-- bg-blue-600 → 진한 파란색 (가운데 버튼으로 강조) -->
+
+      <!-- 증가 버튼 (+1) -->
+      <button
+        data-action="increase"
+        class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl text-xl transition-colors duration-150"
+        type="button"
+        aria-label="카운트 증가"
+      >
+        +
+      </button>
+    </div>
+
+    <!-- 카운트 상태 메시지 (예: "양수예요!", "음수예요!") -->
+    <p class="mt-6 text-sm text-gray-400 h-5" id="status-msg"></p>
+    <!--
+      h-5 → 메시지가 없을 때도 높이를 고정해서 레이아웃이 흔들리지 않게 합니다.
+           마치 빈 액자를 미리 걸어두는 것과 같습니다.
+    -->
+  </div>
+
+  <script>
+    // ──────────────────────────────────────────────
+    // 1) 필요한 HTML 요소를 JavaScript에서 가져옵니다.
+    //    querySelector는 "이 id를 가진 요소를 찾아줘"라는 명령입니다.
+    // ──────────────────────────────────────────────
+    const countDisplay = document.getElementById('count-display'); // 숫자 표시 영역
+    const statusMsg    = document.getElementById('status-msg');    // 상태 메시지 영역
+
+    // ──────────────────────────────────────────────
+    // 2) 현재 카운트 값을 저장하는 변수입니다.
+    //    처음에는 0으로 시작합니다.
+    // ──────────────────────────────────────────────
+    let count = 0;
+
+    // ──────────────────────────────────────────────
+    // 3) 화면을 업데이트하는 함수입니다.
+    //    count 변수가 바뀔 때마다 이 함수를 호출해서 화면에 반영합니다.
+    //    "칠판에 숫자를 지우고 새로 쓰는 것"이라고 생각하면 됩니다.
+    // ──────────────────────────────────────────────
+    const updateDisplay = () => {
+      // 숫자 표시 영역에 현재 count 값을 씁니다.
+      countDisplay.textContent = count;
+
+      // 숫자에 따라 글자 색을 바꿉니다.
+      if (count > 0) {
+        countDisplay.className = countDisplay.className.replace(/text-\w+-\d+/g, '') + ' text-blue-500';
+        statusMsg.textContent = '양수예요! 🎉';
+      } else if (count < 0) {
+        countDisplay.className = countDisplay.className.replace(/text-\w+-\d+/g, '') + ' text-red-400';
+        statusMsg.textContent = '음수예요! 😮';
+      } else {
+        // count === 0 일 때 원래 파란색으로 돌아옵니다.
+        countDisplay.className = countDisplay.className.replace(/text-\w+-\d+/g, '') + ' text-blue-600';
+        statusMsg.textContent = '';
+      }
+    };
+
+    // ──────────────────────────────────────────────
+    // 4) 버튼 클릭 이벤트를 연결합니다.
+    //    버튼 3개를 각각 연결하는 대신, 부모 요소 하나에만 이벤트를 달고
+    //    어떤 버튼인지 data-action 속성으로 구분합니다.
+    //    이 방식을 "이벤트 위임(Event Delegation)"이라고 합니다.
+    //    마치 교실에서 선생님(부모) 한 명이 학생(버튼) 전체를 관리하는 것과 같습니다.
+    // ──────────────────────────────────────────────
+    document.querySelector('.flex.gap-3').addEventListener('click', (e) => {
+      // closest('[data-action]') : 클릭한 요소 또는 가장 가까운 부모 중 data-action이 있는 요소를 찾습니다.
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return; // 버튼 영역 밖을 클릭했으면 아무것도 하지 않습니다.
+
+      const action = btn.dataset.action; // data-action 속성 값을 읽습니다.
+
+      if (action === 'increase') {
+        count += 1;       // count = count + 1 과 같습니다.
+      } else if (action === 'decrease') {
+        count -= 1;       // count = count - 1 과 같습니다.
+      } else if (action === 'reset') {
+        count = 0;        // 0으로 초기화합니다.
+      }
+
+      updateDisplay(); // 숫자를 바꾼 뒤 반드시 화면을 새로 그려줍니다.
+    });
+  </script>
+</body>
+</html>

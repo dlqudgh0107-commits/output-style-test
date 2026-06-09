@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>할 일 목록 | Todo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+  <!-- 카드 컨테이너 -->
+  <div class="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
+
+    <!-- 제목 -->
+    <h1 class="text-2xl font-bold text-slate-800 mb-1">할 일 목록</h1>
+    <p class="text-sm text-slate-400 mb-6" id="summary">총 0개 · 완료 0개</p>
+
+    <!-- 입력 영역: 텍스트 필드 + 추가 버튼 -->
+    <div class="flex gap-2 mb-6">
+      <!-- input: 사용자가 할 일을 입력하는 곳 -->
+      <input
+        type="text"
+        id="todo-input"
+        placeholder="할 일을 입력하세요"
+        class="flex-1 border border-slate-200 rounded-lg px-4 py-2 text-sm outline-none focus:border-blue-400 transition-colors"
+      >
+      <!-- 추가 버튼: 클릭 또는 Enter 키로 항목을 추가합니다 -->
+      <button
+        id="add-btn"
+        type="button"
+        class="bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+      >
+        추가
+      </button>
+    </div>
+
+    <!-- 할 일 목록이 그려지는 영역 -->
+    <!-- JavaScript가 이 안에 <li> 항목들을 동적으로 추가합니다 -->
+    <ul id="todo-list" class="space-y-2"></ul>
+
+    <!-- 항목이 하나도 없을 때 보여주는 안내 문구 -->
+    <p id="empty-msg" class="text-center text-slate-300 text-sm py-8">할 일을 추가해보세요 ✏️</p>
+
+  </div>
+
+  <script>
+    // ── 요소 참조 ──────────────────────────────────
+    const input    = document.getElementById('todo-input');
+    const addBtn   = document.getElementById('add-btn');
+    const list     = document.getElementById('todo-list');
+    const emptyMsg = document.getElementById('empty-msg');
+    const summary  = document.getElementById('summary');
+
+    // todos 배열: 할 일 데이터를 메모리에 보관합니다.
+    // 각 항목은 { id, text, done } 형태입니다.
+    let todos = [];
+
+    // ── 할 일 추가 ─────────────────────────────────
+    const addTodo = () => {
+      const text = input.value.trim(); // 앞뒤 공백 제거
+      if (!text) return;               // 빈 값이면 아무것도 하지 않음
+
+      todos.push({
+        id: Date.now(),  // 고유 ID: 현재 시각(ms)을 사용
+        text,
+        done: false,
+      });
+
+      input.value = ''; // 입력 필드 초기화
+      render();
+    };
+
+    // ── 완료 토글 ──────────────────────────────────
+    // done 값을 true ↔ false로 뒤집습니다.
+    const toggleTodo = (id) => {
+      todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      render();
+    };
+
+    // ── 삭제 ───────────────────────────────────────
+    // 해당 id를 가진 항목을 배열에서 제거합니다.
+    const deleteTodo = (id) => {
+      todos = todos.filter(t => t.id !== id);
+      render();
+    };
+
+    // ── 화면 렌더링 ────────────────────────────────
+    // todos 배열이 바뀔 때마다 호출해서 목록을 새로 그립니다.
+    const render = () => {
+      // 빈 상태 메시지: 항목이 없으면 보이고, 있으면 숨깁니다.
+      emptyMsg.style.display = todos.length === 0 ? 'block' : 'none';
+
+      // 요약 텍스트 갱신
+      const doneCount = todos.filter(t => t.done).length;
+      summary.textContent = `총 ${todos.length}개 · 완료 ${doneCount}개`;
+
+      // 목록 전체를 다시 그립니다.
+      list.innerHTML = todos.map(t => `
+        <li class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors group">
+
+          <!-- 체크박스: 클릭하면 toggleTodo 호출 -->
+          <input
+            type="checkbox"
+            ${t.done ? 'checked' : ''}
+            onchange="toggleTodo(${t.id})"
+            class="w-4 h-4 accent-blue-500 cursor-pointer flex-shrink-0"
+          >
+
+          <!-- 할 일 텍스트: done이면 line-through(줄 긋기) 클래스를 적용 -->
+          <span class="flex-1 text-sm ${t.done ? 'line-through text-slate-300' : 'text-slate-700'}">
+            ${escapeHtml(t.text)}
+          </span>
+
+          <!-- 삭제 버튼: 호버 시에만 나타납니다 (opacity 활용) -->
+          <button
+            onclick="deleteTodo(${t.id})"
+            type="button"
+            class="text-slate-300 hover:text-red-400 text-lg leading-none opacity-0 group-hover:opacity-100 transition-opacity"
+            aria-label="삭제"
+          >
+            ×
+          </button>
+
+        </li>
+      `).join('');
+    };
+
+    // ── XSS 방어 ───────────────────────────────────
+    // 사용자 입력값을 HTML에 그대로 삽입하면 악성 스크립트가 실행될 수 있습니다.
+    // 특수문자를 안전한 형태로 변환해 이를 막습니다.
+    const escapeHtml = (str) => str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    // ── 이벤트 연결 ────────────────────────────────
+    addBtn.addEventListener('click', addTodo);
+
+    // Enter 키를 눌러도 추가되도록 합니다.
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    // 첫 화면 렌더링
+    render();
+  </script>
+</body>
+</html>

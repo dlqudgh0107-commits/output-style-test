@@ -1,0 +1,11 @@
+/* mo.css — 모바일 전용 스타일 (767px 이하) */
+@media (max-width: 767px) {
+  body {font-size: 14px;}
+  .todo {margin: 24px auto; padding: 0 12px;}
+  .todo__title {font-size: 22px;}
+  .todo__form {gap: 6px;}
+  .todo__input {height: 44px; font-size: 16px;} /* iOS 자동확대 방지: 16px 이상 */
+  .todo__add-btn {height: 44px; padding: 0 16px;}
+  .todo-item {padding: 12px 14px;}
+  .todo-item__delete-btn {opacity: 1;} /* 모바일: 항상 표시 */
+}

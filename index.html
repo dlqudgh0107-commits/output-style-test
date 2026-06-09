@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>투두 리스트 | Todo App</title>
+  <meta name="description" content="간단하고 직관적인 투두 리스트 앱. 할 일을 추가하고 완료를 체크해보세요.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="투두 리스트 | Todo App">
+  <meta property="og:description" content="간단하고 직관적인 투두 리스트 앱.">
+  <meta property="og:locale" content="ko_KR">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="resource/css/font.css">
+  <link rel="stylesheet" href="resource/css/reset.css">
+  <link rel="stylesheet" href="resource/css/pc.css">
+  <link rel="stylesheet" href="resource/css/mo.css">
+</head>
+<body>
+
+  <!-- 스킵 내비게이션 -->
+  <a href="#main-content" class="skip-nav">본문 바로가기</a>
+
+  <main id="main-content">
+    <div class="todo">
+
+      <!-- 헤더 -->
+      <header class="todo__header">
+        <h1 class="todo__title">투두 리스트</h1>
+        <p class="todo__subtitle">오늘 할 일을 추가해보세요</p>
+      </header>
+
+      <!-- 입력 폼 -->
+      <form class="todo__form" role="search" aria-label="할 일 추가" onsubmit="return false;">
+        <label for="todo-input" class="sr-only">할 일 입력</label>
+        <input type="text" id="todo-input" class="todo__input"
+          placeholder="할 일을 입력하세요..." maxlength="200"
+          autocomplete="off" data-todo-input>
+        <button type="button" class="todo__add-btn" data-add-btn>추가</button>
+      </form>
+
+      <!-- 필터 탭 -->
+      <div class="todo__filters" role="tablist" aria-label="목록 필터" data-filters>
+        <button type="button" class="todo__filter-btn todo__filter-btn--active"
+          role="tab" aria-selected="true" data-filter="all">전체</button>
+        <button type="button" class="todo__filter-btn"
+          role="tab" aria-selected="false" data-filter="active">미완료</button>
+        <button type="button" class="todo__filter-btn"
+          role="tab" aria-selected="false" data-filter="done">완료</button>
+      </div>
+
+      <!-- 목록 -->
+      <div class="todo__list-wrap">
+        <ul class="todo__list" aria-label="투두 목록" aria-live="polite" data-todo-list>
+          <li class="todo__empty" role="status">항목이 없습니다.</li>
+        </ul>
+      </div>
+
+      <!-- 하단 통계 -->
+      <footer class="todo__footer">
+        <span data-todo-count>전체 0개 · 완료 0개</span>
+        <button type="button" class="todo__clear-btn" data-clear-done
+          style="visibility: hidden;">완료 항목 삭제</button>
+      </footer>
+
+    </div>
+  </main>
+
+  <script src="resource/js/main.js"></script>
+</body>
+</html>
